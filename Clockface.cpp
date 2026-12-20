@@ -39,19 +39,29 @@ void Clockface::setup(CWDateTime *dateTime) {
   updateClock();
 }
 
+// Reseed for double-buffered targets: repaint everything update() does not
+// redraw every frame (map tiles, clock text, blink dots) from live state.
+// Entities are drawn separately by update(). Single-buffer firmware never
+// calls this and behaves exactly as before.
+void Clockface::beginFrame() {
+  paintMapTiles();
+  updateClock();
+  paintBlinkDots();
+}
+
+void Clockface::paintBlinkDots() {
+  uint16_t c = show_seconds ? 0xFE40 : 0x0000;
+  Locator::getDisplay()->fillRect(31, 24, 2, 2, c);
+  Locator::getDisplay()->fillRect(31, 29, 2, 2, c);
+}
+
 void Clockface::update()
 {
 
   // Seconds blink
   if ((millis() - lastMillisSec) >= 1000) {
 
-    if (show_seconds) {
-      Locator::getDisplay()->fillRect(31, 24, 2, 2, 0xFE40);
-      Locator::getDisplay()->fillRect(31, 29, 2, 2, 0xFE40);
-    } else  {
-      Locator::getDisplay()->fillRect(31, 24, 2, 2, 0);
-      Locator::getDisplay()->fillRect(31, 29, 2, 2, 0);
-    }
+    paintBlinkDots();
 
     show_seconds = !show_seconds;
     lastMillisSec = millis();
@@ -408,6 +418,19 @@ void Clockface::update()
       }
     }
     lastMillis = millis();
+  }
+  // Render entities every frame (not just on movement ticks) so they stay
+  // visible on a freshly reseeded back buffer. Must stay outside the 75ms
+  // gate above: at 32ms display cadence the gate only opens every ~3rd
+  // frame, and anything in here would strobe. Redrawing identical pixels
+  // is a no-op on single-buffer firmware.
+  if (pacman != nullptr) {
+    pacman->paint();
+  }
+  for (int gi = 0; gi < _ghostCount; gi++) {
+    if (_ghostActive[gi] && ghosts[gi] != nullptr) {
+      ghosts[gi]->paint();
+    }
   }
 }
 

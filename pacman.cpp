@@ -34,6 +34,13 @@ void Pacman::init() {
   Locator::getDisplay()->drawRGBBitmap(_x, _y, _PACMAN[int(_anim)], SPRITE_SIZE, SPRITE_SIZE);
 }
 
+// Stateless repaint at the current position/animation frame (no movement,
+// no animation advance). Used every frame so entities survive a freshly
+// reseeded back buffer on double-buffered targets.
+void Pacman::paint() {
+  Locator::getDisplay()->drawRGBBitmap(_x, _y, _PACMAN[int(_anim)], SPRITE_SIZE, SPRITE_SIZE);
+}
+
 void Pacman::update() {
 
   if (_state == MOVING || _state == INVENCIBLE) {

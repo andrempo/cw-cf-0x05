@@ -9,6 +9,13 @@ void Ghost::init() {
   Locator::getDisplay()->drawRGBBitmap(_x, _y, _GHOST[int(_anim)], SPRITE_SIZE, SPRITE_SIZE);
 }
 
+// Stateless repaint at the current position/animation frame (no movement,
+// no animation advance, no sprite rebuild). Used every frame so entities
+// survive a freshly reseeded back buffer on double-buffered targets.
+void Ghost::paint() {
+  Locator::getDisplay()->drawRGBBitmap(_x, _y, _GHOST[int(_anim)], SPRITE_SIZE, SPRITE_SIZE);
+}
+
 void Ghost::move(Direction dir) {
   moveInDirection(dir);
 }

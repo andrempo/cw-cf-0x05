@@ -92,6 +92,33 @@ void Clockface::drawMap()
   }
   _ghostCount = 0;
 
+  paintMapTiles();
+
+  for (int i=0; i<MAP_SIZE; i++) {
+    for (int j=0; j<MAP_SIZE; j++) {
+      if (_MAP[j][i] == MapBlock::PACMAN) {
+        pacman = new Pacman(gridToPixel(i),gridToPixel(j));
+        _MAP[j][i] = MapBlock::EMPTY;
+      } else if (_MAP[j][i] == MapBlock::GHOST) {
+        uint16_t ghostColors[MAX_GHOSTS] = {0xF800, 0x07FF}; // Blinky red, Pinky cyan
+        if (_ghostCount < MAX_GHOSTS) {
+          ghosts[_ghostCount] = new Ghost(gridToPixel(i), gridToPixel(j), ghostColors[_ghostCount]);
+          ghosts[_ghostCount]->_personality = static_cast<Ghost::Personality>(_ghostCount);
+          ghosts[_ghostCount]->init();
+          _ghostCount++;
+        }
+        _MAP[j][i] = MapBlock::EMPTY;
+      }
+    }
+  }
+}
+
+// Idempotent tile repaint: everything drawMap() paints except entity spawn.
+// Reads live _MAP state (eaten food stays eaten) and never touches pacman or
+// ghosts, so it is safe to run before every frame on double-buffered targets.
+// Single-buffer firmware never calls this and behaves exactly as before.
+void Clockface::paintMapTiles()
+{
   Locator::getDisplay()->fillRect(0, 0, 64, 64, 0x0000);
 
   uint16_t food_color = 0xB58C;
@@ -110,23 +137,11 @@ void Clockface::drawMap()
       } else if (_MAP[j][i] == MapBlock::CLOCK) {
         Locator::getDisplay()->fillRect(gridToPixel(i),gridToPixel(j),5,5,wall_color);
       } else if (_MAP[j][i] == MapBlock::GATE) {
-        //Locator::getDisplay()->fillRect((i*5)+((bool)i*2),gridToPixel(j),7,5,0x0000);
         Locator::getDisplay()->fillRect((i*5)+3,(j*5)+4,3,1,food_color);
       } else if (_MAP[j][i] == MapBlock::SUPER_FOOD) {
         Locator::getDisplay()->fillRect((i*5)+3,(j*5)+3,3,3,spcfood_color);
-      } else if (_MAP[j][i] == MapBlock::PACMAN) {
-        pacman = new Pacman(gridToPixel(i),gridToPixel(j));
-        _MAP[j][i] = MapBlock::EMPTY;
-      } else if (_MAP[j][i] == MapBlock::GHOST) {
-        uint16_t ghostColors[MAX_GHOSTS] = {0xF800, 0x07FF}; // Blinky red, Pinky cyan
-        if (_ghostCount < MAX_GHOSTS) {
-          ghosts[_ghostCount] = new Ghost(gridToPixel(i), gridToPixel(j), ghostColors[_ghostCount]);
-          ghosts[_ghostCount]->_personality = static_cast<Ghost::Personality>(_ghostCount);
-          ghosts[_ghostCount]->init();
-          _ghostCount++;
-        }
-        _MAP[j][i] = MapBlock::EMPTY;
       }
+      // PACMAN/GHOST/EMPTY cells: entities are drawn separately, paint nothing.
     }
   }
 }

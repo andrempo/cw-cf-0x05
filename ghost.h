@@ -48,6 +48,7 @@ class Ghost: public Entity {
     void init() override;
     void move(Direction dir);
     void turn(Direction dir) override;
+    void paint();
     void resetToStart();
     void resetToPosition(int x, int y);
     void update() override;

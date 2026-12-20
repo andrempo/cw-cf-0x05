@@ -167,6 +167,8 @@ class Clockface: public IClockface {
     const int PACMAN_BLOCKING_BLOCKS[4] = {3, MapBlock::OUT_OF_MAP, MapBlock::WALL, MapBlock::CLOCK};
 
     void drawMap();
+    void paintMapTiles();
+    void paintBlinkDots();
     Clockface::MapBlock nextBlock(Direction dir);
     Clockface::MapBlock nextBlock();
     void turnRandom();
@@ -214,5 +216,6 @@ class Clockface: public IClockface {
     Clockface(Adafruit_GFX* display);
     ~Clockface();
     void setup(CWDateTime *dateTime);
+    void beginFrame() override;
     void update();
 };

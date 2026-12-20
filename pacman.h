@@ -52,6 +52,7 @@ class Pacman: public Entity {
     void init() override;
     void move(Direction dir);
     void turn(Direction dir) override;
+    void paint();
     void setState(State state);
     int nextBlock();
     void update() override;
